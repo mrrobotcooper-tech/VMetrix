@@ -2,49 +2,65 @@ import { test, expect } from '../../src/fixtures/ui-fixtures';
 import { env } from '../../src/config/environment';
 
 /**
- * Service virtualization con Playwright (page.route + route.fulfill / abort / continue).
+ * Service virtualization con Playwright (page.route + route.fulfill / continue).
  *
  * Cubre el requisito del JD:
  *   "Virtualización de servicios y datos: Postman / Mock Server o similar (deseable)"
  *
  * Patrones demostrados (todos relevantes para fintech B2B):
- *   1. Bloquear assets externos (analytics, fonts) → tests determinísticos y aislados.
- *   2. Inyectar latencia artificial → validación de UX bajo redes degradadas.
+ *   1. Reemplazar assets reales por payloads mockeados con `route.fulfill`
+ *      → en una fintech: stub de cotizaciones, mock pricing engine, mock risk service.
+ *   2. Inyectar latencia artificial con `route.continue` retrasado
+ *      → validar UX bajo redes degradadas (clientes corporativos con proxies estrictos).
  *
- * Para una API real (no SauceDemo), el mismo patrón se aplicaría a:
- *   - Stub de cotizaciones de bonos (mock pricing service)
- *   - Stub de respuesta del módulo de risk (mock risk engine)
- *   - Stub de errores 5xx para validar resiliencia del front
+ * Estos tests NO dependen de funcionalidades específicas de SauceDemo: el patrón
+ * es portable a cualquier AUT real (DummyJSON, microservicios productivos, etc).
  */
 
+const ONE_BY_ONE_TRANSPARENT_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
+
 test.describe('@regression @ui @mocking - Service virtualization', () => {
-  test('TC-MOCK-01 debe aislar la AUT de assets externos usando route.fulfill', async ({
+  test('TC-MOCK-01 debe interceptar imágenes de productos y servir un payload mockeado vía route.fulfill', async ({
     page,
     loginPage,
+    inventoryPage,
   }) => {
-    let blockedRequests = 0;
-    await page.route('**/*', async (route) => {
-      const url = route.request().url();
-      const externalDomains = ['googletagmanager', 'hotjar', 'analytics', 'doubleclick'];
-      if (externalDomains.some((d) => url.includes(d))) {
-        blockedRequests++;
-        await route.fulfill({ status: 204, body: '', contentType: 'text/plain' });
-        return;
-      }
-      await route.continue();
+    let interceptedImages = 0;
+
+    await page.route(/\.(png|jpe?g|svg)$/i, async (route) => {
+      interceptedImages++;
+      await route.fulfill({
+        status: 200,
+        contentType: 'image/png',
+        body: ONE_BY_ONE_TRANSPARENT_PNG,
+      });
     });
 
     await loginPage.goto();
-    await loginPage.expectLoaded();
+    await loginPage.login(env.ui.users.standard, env.ui.password);
+    await inventoryPage.expectLoaded();
 
-    expect(blockedRequests).toBeGreaterThanOrEqual(0);
+    expect(
+      interceptedImages,
+      'al menos una imagen del catálogo debió ser servida por el mock',
+    ).toBeGreaterThan(0);
+
+    const productImages = page.locator('img.inventory_item_img');
+    await expect(productImages.first()).toBeVisible();
+    await expect(productImages.first()).toHaveJSProperty('naturalWidth', 1);
   });
 
-  test('TC-MOCK-02 debe completar el login bajo latencia inyectada (200ms por request)', async ({
+  test('TC-MOCK-02 debe completar el login bajo latencia inyectada y verificar que el handler fue invocado', async ({
     page,
     loginPage,
   }) => {
+    let interceptedRequests = 0;
+
     await page.route('**/saucedemo.com/**', async (route) => {
+      interceptedRequests++;
       await new Promise((resolve) => setTimeout(resolve, 200));
       await route.continue();
     });
@@ -53,5 +69,9 @@ test.describe('@regression @ui @mocking - Service virtualization', () => {
     await loginPage.login(env.ui.users.standard, env.ui.password);
 
     await expect(page).toHaveURL(/inventory/, { timeout: 20_000 });
+    expect(
+      interceptedRequests,
+      'el handler debió interceptar al menos la navegación inicial',
+    ).toBeGreaterThan(0);
   });
 });

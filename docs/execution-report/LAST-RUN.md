@@ -37,16 +37,18 @@
 
 ### 🖥️ UI — SauceDemo (Chromium) — 8 / 8 ✅
 
-| #   | Test ID        | Título                                            | Duración | Spec                         | Tags                                  |
-| --- | -------------- | ------------------------------------------------- | -------: | ---------------------------- | ------------------------------------- |
-| 1   | **TC-UI-03**   | Remover producto desde la página del carrito      |     1.6s | `tests/ui/cart.spec.ts`      | `@regression @ui @cart`               |
-| 2   | **TC-UI-07**   | Completar compra end-to-end (happy path)          |     1.7s | `tests/ui/checkout.spec.ts`  | `@smoke @regression @ui @checkout`    |
-| 3   | **TC-UI-08**   | Checkout bloquea cuando el formulario está vacío  |     1.1s | `tests/ui/checkout.spec.ts`  | `@regression @ui @checkout @negative` |
-| 4   | **TC-UI-02**   | Badge del carrito refleja productos agregados     |    998ms | `tests/ui/inventory.spec.ts` | `@smoke @regression @ui @inventory`   |
-| 5   | **TC-UI-04**   | Ordenar productos por precio ascendente (lohi)    |     1.0s | `tests/ui/inventory.spec.ts` | `@regression @ui @inventory`          |
-| 6   | **TC-UI-10**   | Logout desde el burger menu vuelve al login       |     1.8s | `tests/ui/session.spec.ts`   | `@smoke @regression @ui @session`     |
-| 7   | **TC-MOCK-01** | Aislar AUT de assets externos vía `route.fulfill` |   ~700ms | `tests/ui/mocking.spec.ts`   | `@regression @ui @mocking`            |
-| 8   | **TC-MOCK-02** | Login completo bajo latencia inyectada (200ms)    |    ~3.2s | `tests/ui/mocking.spec.ts`   | `@regression @ui @mocking`            |
+| #   | Test ID        | Título                                              |     Duración | Spec                         | Tags                                  |
+| --- | -------------- | --------------------------------------------------- | -----------: | ---------------------------- | ------------------------------------- |
+| 1   | **TC-UI-03**   | Remover producto desde la página del carrito        |         1.6s | `tests/ui/cart.spec.ts`      | `@regression @ui @cart`               |
+| 2   | **TC-UI-07**   | Completar compra end-to-end (happy path)            |         1.7s | `tests/ui/checkout.spec.ts`  | `@smoke @regression @ui @checkout`    |
+| 3   | **TC-UI-08**   | Checkout bloquea cuando el formulario está vacío    |         1.1s | `tests/ui/checkout.spec.ts`  | `@regression @ui @checkout @negative` |
+| 4   | **TC-UI-02**   | Badge del carrito refleja productos agregados       |        998ms | `tests/ui/inventory.spec.ts` | `@smoke @regression @ui @inventory`   |
+| 5   | **TC-UI-04**   | Ordenar productos por precio ascendente (lohi)      |         1.0s | `tests/ui/inventory.spec.ts` | `@regression @ui @inventory`          |
+| 6   | **TC-UI-10**   | Logout desde el burger menu vuelve al login         |         1.8s | `tests/ui/session.spec.ts`   | `@smoke @regression @ui @session`     |
+| 7   | **TC-MOCK-01** | Interceptar imágenes con `route.fulfill` (PNG mock) | _est. ~1.5s_ | `tests/ui/mocking.spec.ts`   | `@regression @ui @mocking`            |
+| 8   | **TC-MOCK-02** | Login completo bajo latencia inyectada (200ms)      | _est. ~3.5s_ | `tests/ui/mocking.spec.ts`   | `@regression @ui @mocking`            |
+
+> _est._ = estimado. Los specs `TC-MOCK-01/02` se sumaron después del último `npm test` documentado (12/12); sus duraciones se actualizarán en la próxima corrida real con red disponible.
 
 ### 🔌 API — DummyJSON — 6 / 6 ✅
 

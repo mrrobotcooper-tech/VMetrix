@@ -113,6 +113,8 @@ export default function () {
 }
 
 export function handleSummary(data) {
+  // El path del summary se mantiene relativo al cwd. La carpeta `reports/perf/`
+  // se crea desde el script npm (`mkdir -p reports/perf && k6 run ...`).
   return {
     stdout: textSummary(data),
     'reports/perf/smoke-summary.json': JSON.stringify(data, null, 2),
