@@ -1,0 +1,48 @@
+{
+  "name": "vmetrix-qa-automation-challenge",
+  "version": "1.0.0",
+  "description": "QA Automation Challenge for VMetrix - UI (SauceDemo) + API (DummyJSON) test automation framework using Playwright + TypeScript with Page Object Model, CI/CD and Allure reporting.",
+  "author": "QA Automation Analyst Candidate",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "postinstall": "playwright install --with-deps chromium",
+    "test": "playwright test --project=ui-chromium --project=api",
+    "test:all-browsers": "playwright test",
+    "test:ui": "playwright test --project=ui-chromium",
+    "test:api": "playwright test --project=api",
+    "test:headed": "playwright test --headed --project=ui-chromium",
+    "test:debug": "PWDEBUG=1 playwright test --project=ui-chromium",
+    "test:smoke": "playwright test --project=ui-chromium --project=api --grep @smoke",
+    "test:regression": "playwright test --project=ui-chromium --project=api --grep @regression",
+    "install:browsers": "playwright install --with-deps chromium firefox webkit",
+    "report": "playwright show-report reports/html",
+    "report:allure": "allure generate reports/allure-results --clean -o reports/allure-report && allure open reports/allure-report",
+    "perf:smoke": "k6 run --out json=reports/perf/smoke.json docs/performance/smoke.js",
+    "perf:load": "k6 run --out json=reports/perf/load.json docs/performance/load.js",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"**/*.{ts,json,md}\"",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf reports test-results playwright-report allure-results allure-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.5",
+    "@typescript-eslint/eslint-plugin": "^8.19.1",
+    "@typescript-eslint/parser": "^8.19.1",
+    "allure-commandline": "^2.32.0",
+    "allure-playwright": "^3.0.9",
+    "dotenv": "^16.4.7",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-playwright": "^2.1.0",
+    "prettier": "^3.4.2",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.1"
+  }
+}
