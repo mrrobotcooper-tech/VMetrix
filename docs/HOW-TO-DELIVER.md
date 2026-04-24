@@ -66,27 +66,48 @@ Simplemente **abrir con doble click** el `.csv` y elegir UTF-8 + coma.
 
 ## 3. Subir a GitHub
 
+> **Nota:** El repo Git ya está inicializado con el commit inicial en la branch `main`. Solo falta crear el remoto y pushear.
+
+### Verificar el estado actual
+
 ```bash
 cd /home/leo/Escritorio/vmetrix
+git log --oneline   # debería mostrar al menos 1 commit
+git branch          # debería mostrar * main
+```
 
-git init
-git add .
-git commit -m "feat(qa): VMetrix QA Automation Challenge - framework + tests + docs"
+### Opción A — `gh` CLI (la más rápida)
 
-git branch -M main
+```bash
+# Si no tenés gh instalado: sudo apt install gh
+gh auth login   # una sola vez
+gh repo create vmetrix-qa-challenge --private --source=. --push
+```
 
-# Crear el repo primero en GitHub (puede ser privado y compartirse con el evaluador)
+### Opción B — Manualmente desde GitHub.com
+
+1. Crear el repo `vmetrix-qa-challenge` en https://github.com/new (puede ser **privado**, recomendado).
+2. **No** marcar "Initialize with README" (ya lo tenemos).
+3. Conectar y pushear:
+
+```bash
 git remote add origin git@github.com:<tu-usuario>/vmetrix-qa-challenge.git
 git push -u origin main
 ```
 
-> Si el repo es privado, compartí acceso read-only al evaluador/HR de VMetrix.
+> Si el repo es privado, compartí acceso read-only con el evaluador/HR de VMetrix (Settings → Manage access → Invite collaborator).
 
-### Alternativa: usar `gh` CLI
+### Verificación post-push
 
-```bash
-gh repo create vmetrix-qa-challenge --private --source=. --push
-```
+Tras el primer push:
+
+1. **CI/CD se activa solo** — andá al tab "Actions" y verificá que `Quality Gate` corre.
+2. **Habilitá Discussions/Issues** si querés sumar trazabilidad de bugs como issues.
+3. **Agregá un release tag** para versionar la entrega:
+   ```bash
+   git tag -a v1.0.0 -m "VMetrix QA Challenge — entrega final"
+   git push --tags
+   ```
 
 ---
 
@@ -98,6 +119,10 @@ Antes de enviar el mail con los entregables, validá este checklist:
 - [ ] 📖 **README.md** con instrucciones de ejecución (ya incluido)
 - [ ] 🐞 **Bug Report** como `.md` **+ PDF o DOCX exportado**
 - [ ] 📊 **Test cases** en `.csv` (Excel/Sheet) listos para importar
+- [ ] 💼 **Riesgos de negocio** mapeados (`docs/business-risk-coverage.md`)
+- [ ] 🔗 **Matriz de trazabilidad** Test↔Req↔Riesgo (`docs/traceability-matrix.md`)
+- [ ] 🚀 **Performance testing** (`docs/performance/STRATEGY.md` + scripts k6)
+- [ ] 🎭 **Service virtualization** (`tests/ui/mocking.spec.ts`)
 - [ ] 🤖 **Tests automatizados** corriendo 100% (ver `docs/execution-report/LAST-RUN.md`)
 - [ ] 📈 **Reporte de ejecución** (`reports/html/` + `docs/execution-report/LAST-RUN.md`)
 - [ ] 🔁 **CI/CD** configurado (`.github/workflows/ci.yml` — se activa al primer push)
@@ -120,9 +145,13 @@ Les comparto mi solución al QA Automation Challenge:
 
 Entregables en el repo:
 • Framework Playwright + TypeScript con Page Object Model
-• 10 casos UI diseñados (docs/test-cases/UI-Test-Cases.csv) — 6 automatizados
-• 10 casos API diseñados (docs/test-cases/API-Test-Cases.csv) — 6 automatizados
+• 10 casos UI diseñados — 6 automatizados (+ 2 specs de mocking)
+• 10 casos API diseñados — 6 automatizados
 • 6 bugs reportados (docs/bug-report/BUG-REPORT.pdf)
+• Matriz de Riesgos de Negocio (lenguaje fintech)
+• Matriz de Trazabilidad Test ↔ Requisito ↔ Riesgo
+• Estrategia de Performance Testing (k6) ejecutable
+• Service virtualization con Playwright route.fulfill
 • Reporte de ejecución (docs/execution-report/LAST-RUN.md)
 • CI/CD configurado en GitHub Actions
 • Dockerfile para ejecución reproducible
@@ -132,10 +161,11 @@ Para correr localmente:
   git clone <repo> && cd vmetrix-qa-challenge
   cp .env.example .env
   npm install
-  npm test
+  npm test           # 14 tests UI + API en ~10s
+  npm run perf:smoke # opcional: requiere k6 instalado
   npm run report
 
-Resultado de la última ejecución: 12/12 tests pasando en 7s.
+Resultado de la última ejecución: 14/14 tests pasando.
 
 Quedo atento para cualquier feedback y disponible para presentarlo en vivo.
 
